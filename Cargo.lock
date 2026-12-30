@@ -1192,19 +1192,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "goats"
-version = "0.1.0"
-dependencies = [
- "cc",
- "eframe",
- "egui_extras",
- "png",
- "rfd",
- "serde_json",
- "winresource",
-]
-
-[[package]]
 name = "gpu-alloc"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1591,6 +1578,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965"
 dependencies = [
  "scopeguard",
+]
+
+[[package]]
+name = "lodeseed"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "eframe",
+ "egui_extras",
+ "png",
+ "rfd",
+ "serde_json",
+ "winresource",
 ]
 
 [[package]]

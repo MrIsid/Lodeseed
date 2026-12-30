@@ -1,12 +1,12 @@
 //! End-to-end check of the search loop and its output files.
 
-use goats::cubiomes::{mc, Generator, Pos};
-use goats::filter::{BtLoot, Filter, SeedInfo, ShipLootRequirements};
-use goats::filters::buried_treasure::worlds_without_loot;
-use goats::filters::shipwreck::ship_layout;
-use goats::logic::{biome_filter, loot_filter, structure_filter, structure_seed_filter, BiomeResult, Generators};
-use goats::loot;
-use goats::search;
+use lodeseed::cubiomes::{mc, Generator, Pos};
+use lodeseed::filter::{BtLoot, Filter, SeedInfo, ShipLootRequirements};
+use lodeseed::filters::buried_treasure::worlds_without_loot;
+use lodeseed::filters::shipwreck::ship_layout;
+use lodeseed::logic::{biome_filter, loot_filter, structure_filter, structure_seed_filter, BiomeResult, Generators};
+use lodeseed::loot;
+use lodeseed::search;
 
 #[test]
 fn finds_the_requested_number_of_valid_seeds() {

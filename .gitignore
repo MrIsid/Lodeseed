@@ -8,6 +8,7 @@ poi
 seed
 seed.exe
 *.txt
+!THIRD-PARTY-LICENSES.txt
 # Rust
 target
 tools/mc-reference/__pycache__/

@@ -1,170 +1,89 @@
-# Gadget of Accessible Tourney Seedfinding (GoATS)
+<p align="center">
+  <img src="docs/images/logo.png" width="128" alt="Lodeseed logo: a seed with a diamond inside">
+</p>
 
-**GoATS** is a customizable Minecraft seedfinding program written mostly in C. It features powerful and efficient filtering tools for many different Minecraft versions, primarily suited for speedrunners and speedrun tournament organizers, available in an easily configurable and accessible manner.
+<h1 align="center">Lodeseed</h1>
 
-This is primarily a wrapper on the Cubiomes C library, and as such, implements many of its basic features, such as simple filtering for structures like villages, fortresses, bastions, strongholds, etc. However, **GoATS** also includes many novel features such as lava pools, magma ravines, end cages, zero cycle towers, and even customizable loot-based filters for many structures (buried treasure, shipwreck, etc). A comprehensive list of its features can be found further below.
+<p align="center">Minecraft seed finder with a map. Written in Rust, runs on Windows, Linux and macOS.</p>
 
-### Beta Disclaimer
+<p align="center">
+  <a href="https://github.com/MrIsid/Lodeseed/actions/workflows/build.yml"><img src="https://github.com/MrIsid/Lodeseed/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <img src="https://img.shields.io/badge/Minecraft%20Java-up%20to%201.21.11-4caf50" alt="Minecraft Java up to 1.21.11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-_**GoATS is currently in BETA!** The code is still incomplete and pending optimizations, features, and full functionality._
-As of right now, all included filters *should* work as intended for 1.16+, with at least partial functionality for most filters in 1.15-.
+![A search for a village and a shipwreck with 4 diamonds, with one of the seeds open on the map](docs/images/main.png)
 
-## Installation
+That's a search for a village within 8 chunks of 0, 0 and a shipwreck within 9 that has at least 4 diamonds. Ten seeds took 8 seconds on an 8-core machine. The first one is `-8727474572746269028` if you want to try it: 1.21.11, ship at 64 -96.
 
-*[Note: this installation tutorial is a work in progress, and a more in-depth video tutorial is planned for the official release.]*
+## Finding a seed
 
-Go to the Releases tab in the repo's front page, download the first .zip file, and extract it wherever you'd like.
+1. Pick your Minecraft version (Java Edition, 1.0 to 1.21.11).
+2. Switch on what you want near spawn. Most filters have a distance, counted in chunks from 0, 0, and some let you ask for loot.
+3. Hit **Start search** (or F5) and click a seed to see it on the map.
 
-To run, **GoATS** requires the following dependencies:
-- `gcc`, to compile the seedfinding code
-- `make`, to provide the relevant console commands
-- `python`, to run the filter customization script
-- `java`, to run extra scripts such as lavachecker **(Java 17 or above is required)**
+Before you start, Lodeseed tells you roughly how long the search will take. Check that number before asking for a buried treasure with 32 iron and 6 diamonds. If no chest can hold what you asked for, it says so.
 
-To install these, follow the steps corresponding to your platform:
+You can filter by:
 
-<details>
-<summary>Windows</summary>
-<br>
+| | |
+|---|---|
+| Overworld | villages, shipwrecks, buried treasure, ruined portals, desert and jungle temples, lava pools, magma ravines, strongholds, spawn point |
+| Nether | bastions, fortresses |
+| End | end cage, zero cycle tower |
+| Loot | buried treasure, shipwrecks, ruined portals (enchanted items too, from 1.21), desert temples |
 
-- Install `gcc` by following [this video tutorial](https://www.youtube.com/watch?v=k6juv3mIr9o).
+## Looking around a seed
 
-- Install `make` by downloading and running the setup file from [this page](https://sourceforge.net/projects/gnuwin32/files/make/3.81/).
-    - Select the `make-3.81.exe` option in the download page.
-    - Similar to the video above, add the `C:\Program Files (x86)\GnuWin32\bin` folder to your **PATH** environment variable (or whichever folder you chose for the installation).
+Drag and scroll the map, click a structure for its coordinates and a `/tp` command. Buried treasures show what's in the chest, and from 1.21 on so do most shipwrecks, ruined portals and desert temples. There's a Nether map too, but no End map yet.
 
-- Install `python` from [the official website](https://www.python.org).
-    - Hover over [**Downloads**], then click the download button right under [**Download for Windows**].
-    - When running the installer, make sure to select [**Add python.exe to PATH**] on the first screen.
+<kbd>Ctrl</kbd>+<kbd>K</kbd> gets you anywhere. Paste a seed, type coordinates like `-272 528`, or type `ship` to jump to the closest shipwreck on the map.
 
-- Install `java` from [this page](https://www.oracle.com/java/technologies/downloads/#jdk17-windows).
-    - Add the `C:\Program Files\Java\jdk-17\bin` folder to your **PATH** environment variable (or whichever folder you chose for the installation).
-    - Create a new environment variable called **JAVA_HOME**, and add the `C:\Program Files\Java\jdk-17` folder into it (same folder as the previous step, but without the `bin`).
+![Typing "ship" in the search bar](docs/images/search.png)
 
-After that, you'll have your dependencies ready.
+Seeds you like can go into a collection. You can also export them, or save the whole search as a file and open it later. And if dark isn't your thing, there are seven themes:
 
-Alternatively, if you wish, you can follow the first half of [this tutorial](https://www.youtube.com/watch?v=Gl7zOn2lLo4) to install and set up a **Windows Subsystem for Linux**, and then follow the **Linux** section of this tutorial from there. This is more complicated, but can result in better filter performance.
-</details>
+![The same window in the light theme](docs/images/light.png)
 
-<details>
-<summary>Linux</summary>
-<br>
+## Download
 
-If you're on a Debian-based distribution (e.g. Ubuntu, etc), you can use the following command to install all the dependencies at once.
+There's no release yet, so for now you have to build it. Install [Rust](https://rustup.rs) and a C compiler, then:
 
-```sudo apt install gcc make python openjdk-17-jre-headless```
+```sh
+git clone --recurse-submodules https://github.com/MrIsid/Lodeseed
+cd Lodeseed
+cargo build --release
+```
 
-Depending on your distro, you may have to replace `apt` with your native package manager (e.g. `pacman`, etc).
+You'll get a single file, `target/release/lodeseed` (`lodeseed.exe` on Windows). It doesn't need an installer, put it wherever you like.
 
-</details>
+It also works without the window, see `lodeseed --help`.
 
-<details>
-<summary>Mac</summary>
-<br>
+## Can I trust the results?
 
-You can install all the required dependencies using the Homebrew package manager, with the following command:
+Mostly. The tests compare Lodeseed with chests, structures and spawn points from the real game, but some things are still off:
 
-```brew install gcc make python java```
+- About 1 in 8 ruined portals has different loot in the game. It's usually the ones buried in caves.
+- Shipwreck, portal and temple loot is only approximate before 1.21.
+- Shipwrecks stuck on a beach don't show their chests.
+- 1.21.5 to 1.21.10 aren't in the version list, and neither is 26.x.
 
-</details>
+If a seed doesn't match your world, [open an issue](https://github.com/MrIsid/Lodeseed/issues) with the seed, the version and the coordinates.
 
-<br>
+## Working on it
 
-After installing those packages, you can now start using **GoATS**.
+```sh
+cargo test --release                      # against data from the real game
+cargo test --release --features c-oracle  # also against the original C filters
+python3 tools/licenses.py                 # after changing dependencies
+```
 
-## Usage
+## Where it comes from
 
-Open a console/terminal window in the same folder you've extracted **GoATS** into. Compile the seedfinding code into an executable by running the command:
+Lodeseed started as a Rust port of [GoATS](https://github.com/AeroAstroid/GoATS-filter) by AeroAstroid. The C version is still in this repo because the tests run against it, and [its README](docs/original-goats.md) is worth a look if you're into tournament seeds. If you used an early build that was still called GoATS, your settings and `.goats` files carry over.
 
-```make compile```
+Biomes and structures come from [Cubiomes](https://github.com/Cubitect/cubiomes) by Cubitect. GoATS based much of its filter logic on AndyNovo's [FSG filters](https://replit.com/@AndyNovo) and its lava checker on JelleJurre's [seed-checker](https://github.com/jellejurre/seed-checker). The window is made with [egui](https://github.com/emilk/egui).
 
-You will only need to do this again whenever **GoATS** receives an update - customizing the filter and changing the parameters does not require recompilation.
+MIT licensed. Everything bundled in the program is listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 
-To customize the filter parameters to your liking, open the `config.py` script in a code editor of your choice, and edit the variables accordingly. Make sure to read the instructions for each one!
-
-Once you're done editing the file, use the command:
-
-```make py```
-
-This will save the filter configuration to `data/filter.txt`, which gets read by the seedfinding program itself. It will also save the corresponding filter code to the filter history file (`data/filterhistory.txt`), so that you may access it in the future if needed. 
-
-Alternatively, if you want to skip being asked to name the filter, you can use the command:
-
-```make pyn```
-
-This command does the same thing as the previous one, except it saves the filter automatically under a blank name without prompting the user.
-
-From there, you can automatically filter for the things you asked for by using the following command to run the executable:
-
-```make run```
-
-This will print a list of every matching seed the program encounters, along with some relevant statistics at the end. If you wish to output the results into a file instead of printing them, you can do for example:
-
-```make run > examplefile.txt```
-
-To filter for something else, change the `config.py` file accordingly, use `make py` again to save the new filter, and then just use `make run` again - no recompilation is required for changes to the filter.
-
-### Multi-threading
-
-**GoATS** comes with CPU multi-threading support. You can run the filter with a custom number of threads by running the command:
-
-```make run n```
-
-...where `n` is the number of threads to be used. By default, omitting this parameter makes **GoATS** run on 1 thread. It is not recommended to go above your CPU's own thread count.
-
-## Rust port
-
-The search engine and all filters also exist as a Rust program in `src/`, which is meant to replace the C program. It reads the same `data/filter.txt` written by `make py`, prints seeds in the same format and writes the same `data/seedinfo.txt`. Cubiomes is still used for biome and structure generation.
-
-With [Rust](https://rustup.rs) and a C compiler installed:
-
-- `make rust` builds `target/release/goats`.
-- `./target/release/goats` without arguments opens a window where you choose filters, start and stop a search and copy the found seeds.
-- The Map button next to a found seed draws its biomes around the world origin (overworld or nether), using Cubiomes' biome generator and colours for the chosen version, and marks spawn and the structures the filters found.
-- `make rust-run 4` runs the search on 4 threads (`./target/release/goats --help` lists the other options).
-- `make rust-test` checks the port against chests generated by the official game (`tests/reference`) and against the C filters on random seeds.
-
-Unlike the C program, the Rust search has no shared lock on the hot path, so it scales with the thread count.
-
-## Features
-
-The following is a list of everything you can choose to filter for using **GoATS**. This information is also available in the comments for `config.py`.
-
-- **Shipwreck**: position, type (front/back/full), loot, quadrant
-- **Ruined portal**: position, type (with lava/without lava), loot
-- **Buried treasure**: position, quantity, loot, quadrant
-- **Village**: position, biome, quadrant
-- **Desert temple**: position, loot, quadrant
-- **Jungle temple**: position, quadrant
-- **Potential lava pool**: position, quantity, quadrant
-- **Magma ravine**: position, quadrant
-- **Bastion**: position, type, quadrant
-- **Fortress**: position, double spawner, quadrant
-- **Stronghold**: distance from origin, 150 150 blind distance, ocean-exposed
-- **End spawn**: exposed end spawn, endstone cage height
-- **Zero cycle**: whether front/back dragon, diagonal node tower height
-- **Spawn point**: position, accuracy
-
-### Additional Scripts
-
-This program also comes with some extra features in the form of external scripts.
-
-#### `make lavachecker`
-
-- Reads through the `data/seedinfo.txt` file (if it exists) and checks every potential lava pool in each seed, using Minecraft's own world-gen code to determine which ones actually successfuly generate
-- Outputs all seeds with successfully generating lava pools in `data/lavachecker_seedinfo.txt`
-- 100% accurate for 1.16+, but takes around 2 seconds per seed
-
-## Acknowledgements
-
-This program is meant as a free-to-use tool for *anyone* interested in seedfinding!
-
-If you're a speedrun tournament organizer or similar, and plan to use **GoATS** to aid in seedfinding for a tourney or any other project, you are more than welcome to go ahead, no prior permission or anything needed! (Although it'd be cool if you at least told me you're using it, mainly for the validation that people are actually using the stuff I've made! 😅)
-
-If you have questions, suggestions, complaints, or anything of the sort, feel free to send me a DM over at `aeroastroid` on Discord.
-
-Special thanks go out to:
-- **Al3xanDE_17**, for inspiring me to dive into Minecraft tournament seedfinding and to create this project
-- **AndyNovo**, for creating the [FSG filters](https://replit.com/@AndyNovo), which were an extremely helpful reference for the program's logic as well as many features
-- **Cubitect**, for developing and open-sourcing [Cubiomes](https://github.com/cubitect/cubiomes), the primary technical backbone for C seedfinding in general
-- **JelleJurre**, for making [seed-checker](https://github.com/jellejurre/seed-checker), which was used for the Java side of this project, such as the lava checker script
+Lodeseed is not an official Minecraft product and isn't approved by or associated with Mojang or Microsoft.

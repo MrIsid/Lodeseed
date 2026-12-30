@@ -3,7 +3,7 @@
 
 use super::*;
 use egui::RichText;
-use goats::estimate::{estimate, Estimate};
+use lodeseed::estimate::{estimate, Estimate};
 
 /// The filters must be left alone for this long before the work starts.
 const SETTLED: Duration = Duration::from_millis(500);

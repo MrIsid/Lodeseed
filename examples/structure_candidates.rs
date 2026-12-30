@@ -3,9 +3,9 @@
 //!
 //! Usage: cargo run --release --example structure_candidates -- VERSION SEED...
 
-use goats::cubiomes::{structure, structure_pos};
-use goats::filter::Filter;
-use goats::filters::buried_treasure::bt_at_chunk;
+use lodeseed::cubiomes::{structure, structure_pos};
+use lodeseed::filter::Filter;
+use lodeseed::filters::buried_treasure::bt_at_chunk;
 
 const REGION_STRUCTURES: [(&str, i32); 7] = [
     ("village", structure::VILLAGE),

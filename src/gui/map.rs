@@ -7,10 +7,10 @@ use std::sync::{mpsc, Arc, Condvar, Mutex};
 use std::time::Instant;
 
 use eframe::egui;
-use goats::cubiomes::{self, mc, structure, Generator, Pos, Strongholds};
-use goats::filter::{Filter, SeedInfo};
-use goats::filters::buried_treasure::{bt_loot_table_seed, bt_roll_loot};
-use goats::loot::{self, Chest};
+use lodeseed::cubiomes::{self, mc, structure, Generator, Pos, Strongholds};
+use lodeseed::filter::{Filter, SeedInfo};
+use lodeseed::filters::buried_treasure::{bt_loot_table_seed, bt_roll_loot};
+use lodeseed::loot::{self, Chest};
 
 use super::icons;
 use super::workspace::SavedMap;

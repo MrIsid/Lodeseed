@@ -1,8 +1,8 @@
 [package]
-name = "goats"
+name = "lodeseed"
 version = "0.1.0"
 edition = "2021"
-description = "Gadget of Accessible Tourney Seedfinding (GoATS), Rust port"
+description = "Finds Minecraft seeds by what is near spawn"
 license = "MIT"
 publish = false
 

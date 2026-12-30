@@ -1,7 +1,7 @@
 //! What a workspace file and the collections hold, and how they are written as JSON.
 
-use goats::cubiomes::Pos;
-use goats::filter::SeedInfo;
+use lodeseed::cubiomes::Pos;
+use lodeseed::filter::SeedInfo;
 use serde_json::{json, Map, Value};
 
 /// Written into every file; raised when the layout changes in a way older programs cannot read.
@@ -160,7 +160,7 @@ impl SavedRun {
 impl Saved {
     pub fn to_value(&self) -> Value {
         let mut object = Map::new();
-        object.insert("goats_workspace".into(), json!(FORMAT));
+        object.insert("lodeseed_workspace".into(), json!(FORMAT));
         object.insert("filter".into(), json!(self.code));
         if let Some(run) = &self.run {
             object.insert("search".into(), run.to_value());
@@ -182,11 +182,13 @@ impl Saved {
 
     pub fn from_value(value: &Value) -> Result<Saved, String> {
         let format = value
-            .get("goats_workspace")
+            .get("lodeseed_workspace")
+            // The program was called GoATS before.
+            .or_else(|| value.get("goats_workspace"))
             .and_then(Value::as_u64)
-            .ok_or("this is not a GoATS workspace file")?;
+            .ok_or("this is not a Lodeseed workspace file")?;
         if format > FORMAT {
-            return Err("this workspace was saved by a newer GoATS".into());
+            return Err("this workspace was saved by a newer Lodeseed".into());
         }
         let text = |value: Option<&Value>| value.and_then(Value::as_str).map(str::to_owned);
         let code = text(value.get("filter")).ok_or("the workspace has no filter")?;
@@ -223,7 +225,7 @@ impl Saved {
     }
 
     pub fn from_json(json: &str) -> Result<Saved, String> {
-        let value: Value = serde_json::from_str(json).map_err(|_| "this is not a GoATS workspace file")?;
+        let value: Value = serde_json::from_str(json).map_err(|_| "this is not a Lodeseed workspace file")?;
         Saved::from_value(&value)
     }
 }
@@ -268,7 +270,7 @@ impl Collection {
             csv += &format!(
                 "{},{},{},{}\n",
                 e.seed,
-                goats::filter::version_name(e.version),
+                lodeseed::filter::version_name(e.version),
                 quote(&e.note),
                 quote(&e.details)
             );
@@ -299,7 +301,7 @@ pub fn collections_to_json(collections: &[Collection]) -> String {
             json!({"name": c.name, "seeds": seeds})
         })
         .collect();
-    json!({"goats_collections": FORMAT, "collections": list}).to_string()
+    json!({"lodeseed_collections": FORMAT, "collections": list}).to_string()
 }
 
 pub fn collections_from_json(json: &str) -> Vec<Collection> {
@@ -403,7 +405,8 @@ mod tests {
         assert!(Saved::from_json("hello").is_err());
         assert!(Saved::from_json("{\"filter\": \"x\"}").is_err());
         assert!(Saved::from_json("{\"goats_workspace\": 99, \"filter\": \"x\"}").is_err());
-        // Only the filter is required.
+        assert!(Saved::from_json("{\"lodeseed_workspace\": 99, \"filter\": \"x\"}").is_err());
+        // Only the filter is required. This one is from when the program was called GoATS.
         let small = Saved::from_json("{\"goats_workspace\": 1, \"filter\": \"x\"}").unwrap();
         assert!(small.run.is_none() && small.map.is_none());
     }

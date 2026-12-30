@@ -3,8 +3,8 @@
 //!
 //! Usage: cargo run --release --example world_points -- VERSION SEED...
 
-use goats::cubiomes::{Generator, Strongholds};
-use goats::filter::Filter;
+use lodeseed::cubiomes::{Generator, Strongholds};
+use lodeseed::filter::Filter;
 
 fn main() {
     let mut args = std::env::args().skip(1);

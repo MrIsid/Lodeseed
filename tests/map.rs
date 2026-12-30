@@ -1,6 +1,6 @@
 //! The biome map must agree with the single-position biome lookup the filters use.
 
-use goats::cubiomes::{biome_colors, biome_name, mc, Generator};
+use lodeseed::cubiomes::{biome_colors, biome_name, mc, Generator};
 
 #[test]
 fn map_cells_match_single_lookups() {
@@ -35,7 +35,7 @@ fn map_cells_match_single_lookups() {
 /// The structure list of an area must agree with asking Cubiomes region by region.
 #[test]
 fn area_structures_match_single_lookups() {
-    use goats::cubiomes::{structure, structure_pos};
+    use lodeseed::cubiomes::{structure, structure_pos};
     let seed = 2712756397743866543;
     for version in [mc::MC_1_21, mc::MC_1_16] {
         let mut generator = Generator::new(version);
@@ -78,7 +78,7 @@ fn area_structures_match_single_lookups() {
 /// Before 1.16 the nether is one biome, and its fortresses can still be listed.
 #[test]
 fn old_nether_has_fortresses() {
-    use goats::cubiomes::structure;
+    use lodeseed::cubiomes::structure;
     for version in [mc::MC_1_9, mc::MC_1_13, mc::MC_1_15] {
         let mut generator = Generator::new(version);
         generator.apply_nether(123);
