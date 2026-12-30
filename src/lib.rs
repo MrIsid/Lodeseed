@@ -1,4 +1,4 @@
-//! GoATS: a configurable Minecraft seed finder. Rust port of the original C program,
+//! Lodeseed: a configurable Minecraft seed finder. Grew out of a Rust port of GoATS, a C program,
 //! using the Cubiomes C library for biome and structure generation.
 
 pub mod cubiomes;

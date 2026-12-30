@@ -2,10 +2,10 @@
 //! tests/reference/chests.tsv was recorded with tools/mc-reference/chest_probe.py on 1.21.1, 1.21.4 and 1.21.11:
 //! structure, chest position, loot table, LootTableSeed and contents.
 
-use goats::cubiomes::{mc, Generator, Pos};
-use goats::filter::{DtLootRequirements, RpEnchant, RpLootRequirements, SeedInfo, ShipLootRequirements};
-use goats::filters::{desert_temple, ruined_portal, shipwreck};
-use goats::loot;
+use lodeseed::cubiomes::{mc, Generator, Pos};
+use lodeseed::filter::{DtLootRequirements, RpEnchant, RpLootRequirements, SeedInfo, ShipLootRequirements};
+use lodeseed::filters::{desert_temple, ruined_portal, shipwreck};
+use lodeseed::loot;
 use std::collections::BTreeMap;
 
 fn version(label: &str) -> i32 {

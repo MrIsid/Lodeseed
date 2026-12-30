@@ -4,14 +4,16 @@ use std::sync::atomic::Ordering;
 
 use eframe::egui;
 use egui::{Align2, Color32, Key, Rect, RichText, Sense, Stroke};
-use goats::cubiomes::Pos;
-use goats::filter::{version_name, version_number, Filter, SeedInfo};
+use lodeseed::cubiomes::Pos;
+use lodeseed::filter::{version_name, version_number, Filter, SeedInfo};
 
 use super::map::Kind as Structure;
 use super::workspace::{Collection, Entry};
 use super::*;
 
-const REPOSITORY: &str = "https://github.com/MrIsid/GoATS-filter";
+/// Written by tools/licenses.py.
+const LICENSES: &str = include_str!("../../THIRD-PARTY-LICENSES.txt");
+const REPOSITORY: &str = "https://github.com/MrIsid/Lodeseed";
 
 pub struct Prompt {
     text: String,
@@ -31,6 +33,7 @@ pub struct Palette {
 pub enum Help {
     Shortcuts,
     About,
+    Licenses,
 }
 
 /// What every row of the filter panel needs to know.
@@ -176,8 +179,8 @@ fn summary(title: &str, f: &Filter) -> String {
         "Ruined portal" => {
             let l = &f.rp_loot;
             let e = l.enchant;
-            let enchanted = goats::loot::enchantment_name(e.enchant).map(|name| {
-                let item = goats::loot::golden_item(e.item).map_or("any item".to_owned(), game_name);
+            let enchanted = lodeseed::loot::enchantment_name(e.enchant).map(|name| {
+                let item = lodeseed::loot::golden_item(e.item).map_or("any item".to_owned(), game_name);
                 format!("{} {}+ on {}", game_name(name), e.level, item.to_lowercase())
             });
             let enchanted = enchanted.unwrap_or_default();
@@ -1205,11 +1208,12 @@ impl App {
                 ui.set_min_width(230.0);
                 item(ui, "All commands\u{2026}", true, Action::Palette);
                 item(ui, "Keyboard shortcuts", true, Action::Help(Help::Shortcuts));
-                if ui.button("GoATS on GitHub").clicked() {
+                if ui.button("Lodeseed on GitHub").clicked() {
                     ctx.open_url(egui::OpenUrl::new_tab(REPOSITORY));
                     ui.close_menu();
                 }
-                item(ui, "About GoATS", true, Action::Help(Help::About));
+                item(ui, "Licenses", true, Action::Help(Help::Licenses));
+                item(ui, "About Lodeseed", true, Action::Help(Help::About));
             });
             // The search field in the middle, if the menus leave room for it.
             let bar = ui.max_rect();
@@ -1336,7 +1340,7 @@ impl App {
         ui.vertical_centered(|ui| {
             ui.set_max_width(420.0);
             title_bar::logo(ui, 64.0);
-            ui.label(RichText::new("GoATS").size(30.0).strong().color(theme().bright));
+            ui.label(RichText::new("Lodeseed").size(30.0).strong().color(theme().bright));
             ui.label(RichText::new("Find Minecraft seeds by what is near spawn").color(theme().faint));
             ui.add_space(18.0);
             let mut entry = |ui: &mut egui::Ui, text: &str, then: Action| {
@@ -1468,7 +1472,8 @@ impl App {
             (!running, "Load filter code", Action::AskCode),
             (!running, "Reset filters", Action::ResetFilters),
             (true, "Keyboard shortcuts", Action::Help(Help::Shortcuts)),
-            (true, "About GoATS", Action::Help(Help::About)),
+            (true, "Licenses", Action::Help(Help::Licenses)),
+            (true, "About Lodeseed", Action::Help(Help::About)),
             (true, "Text size: small", Action::TextSize(0.85)),
             (true, "Text size: normal", Action::TextSize(1.0)),
             (true, "Text size: large", Action::TextSize(1.25)),
@@ -1629,7 +1634,8 @@ impl App {
     pub fn help_ui(&mut self, ctx: &egui::Context) {
         let Some(help) = self.help else { return };
         let modal = modal(ctx, "help").show(ctx, |ui| {
-            ui.set_width(sizes::dialog_width(ctx, 380.0));
+            let width = if help == Help::Licenses { 640.0 } else { 380.0 };
+            ui.set_width(sizes::dialog_width(ctx, width));
             match help {
                 Help::Shortcuts => {
                     ui.label(RichText::new("Keyboard shortcuts").strong().color(theme().bright));
@@ -1656,13 +1662,32 @@ impl App {
                         });
                 }
                 Help::About => {
-                    ui.label(RichText::new("GoATS").strong().color(theme().bright));
+                    ui.label(RichText::new("Lodeseed").strong().color(theme().bright));
                     ui.label(format!("Minecraft seed finder, version {}", env!("CARGO_PKG_VERSION")));
                     ui.add_space(6.0);
                     ui.label(
-                        "GoATS by AeroAstroid. Biomes, structures and map colours: Cubiomes by Cubitect \
-                         (MIT licence). FSG filter logic after AndyNovo. Window: egui by Emil Ernerfeldt.",
+                        "Its filters began as GoATS by AeroAstroid. Biomes, structures and map colours: \
+                         Cubiomes by Cubitect. FSG filter logic after AndyNovo. Window: egui by Emil Ernerfeldt.",
                     );
+                    ui.add_space(6.0);
+                    ui.label(
+                        "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+                    );
+                }
+                Help::Licenses => {
+                    ui.label(RichText::new("Licenses").strong().color(theme().bright));
+                    ui.add_space(6.0);
+                    // Only the lines in view are laid out: the text is long.
+                    let lines: Vec<&str> = LICENSES.lines().collect();
+                    let row = ui.text_style_height(&egui::TextStyle::Small);
+                    egui::ScrollArea::both()
+                        .max_height((ctx.screen_rect().height() - 170.0).max(80.0))
+                        .auto_shrink([false, true])
+                        .show_rows(ui, row, lines.len(), |ui, rows| {
+                            for line in &lines[rows] {
+                                ui.add(egui::Label::new(RichText::new(*line).small()).extend());
+                            }
+                        });
                 }
             }
             ui.add_space(8.0);

@@ -9,11 +9,11 @@ use std::io::{self, BufWriter, Write};
 use std::process::ExitCode;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use goats::filter::Filter;
-use goats::search;
+use lodeseed::filter::Filter;
+use lodeseed::search;
 
-const USAGE: &str = "Usage: goats                 opens the window
-       goats [THREADS] [--filter FILE] [--seed-info FILE] [--rng-seed N]
+const USAGE: &str = "Usage: lodeseed              opens the window
+       lodeseed [THREADS] [--filter FILE] [--seed-info FILE] [--rng-seed N]
 
   THREADS           number of search threads (default 1)
   --filter FILE     filter code written by config.py (default data/filter.txt)

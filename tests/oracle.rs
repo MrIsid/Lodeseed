@@ -5,9 +5,9 @@
 use std::ffi::CString;
 use std::os::raw::{c_char, c_int};
 
-use goats::cubiomes::Pos;
-use goats::filter::{Filter, SeedInfo};
-use goats::logic::{biome_filter, structure_filter, BiomeResult, Generators};
+use lodeseed::cubiomes::Pos;
+use lodeseed::filter::{Filter, SeedInfo};
+use lodeseed::logic::{biome_filter, structure_filter, BiomeResult, Generators};
 
 extern "C" {
     fn goats_oracle(code: *const c_char, seed: i64, out: *mut c_int, written: *mut c_int) -> c_int;

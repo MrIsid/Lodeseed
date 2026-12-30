@@ -242,7 +242,7 @@ impl App {
                 let left = egui::UiBuilder::new().max_rect(free.shrink2(egui::vec2(12.0, 0.0)));
                 ui.new_child(left).horizontal_centered(|ui| {
                     title_bar::logo(ui, 16.0);
-                    ui.label(RichText::new("GoATS").small().color(theme().faint));
+                    ui.label(RichText::new("Lodeseed").small().color(theme().faint));
                 });
             });
         egui::TopBottomPanel::top("narrow_top")

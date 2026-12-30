@@ -18,9 +18,9 @@ mod title_bar;
 mod workspace;
 
 use eframe::egui;
-use goats::cubiomes::Pos;
-use goats::filter::{version_number, Filter, RpEnchant, SeedInfo};
-use goats::search::{self, Control};
+use lodeseed::cubiomes::Pos;
+use lodeseed::filter::{version_number, Filter, RpEnchant, SeedInfo};
+use lodeseed::search::{self, Control};
 use map::MapView;
 use shell::{group, section, Help, Look, Palette, Prompt};
 use sizes::{amount, is_touch, Screen, Size};
@@ -33,8 +33,12 @@ const COLLECTIONS_KEY: &str = "collections";
 const RECENT_KEY: &str = "recent_files";
 const PANELS_KEY: &str = "panels";
 const THEME_KEY: &str = "theme";
+const NAME: &str = "Lodeseed";
+/// What the program was called before; its settings and workspace files still work.
+const OLD_NAME: &str = "GoATS";
 /// The ending of workspace files.
-const EXTENSION: &str = "goats";
+const EXTENSION: &str = "lodeseed";
+const OLD_EXTENSION: &str = "goats";
 const FIRST_VERSION: i64 = 7;
 const LAST_VERSION: i64 = 22;
 /// Results kept in the list; a search without a seed limit would otherwise grow without bound.
@@ -72,14 +76,14 @@ struct Run {
     /// thousands of seeds takes longer than a frame.
     text: RefCell<(usize, String)>,
     /// How long it was expected to take per seed.
-    estimate: Option<goats::estimate::Estimate>,
+    estimate: Option<lodeseed::estimate::Estimate>,
 }
 
 impl Run {
     /// The seconds a seed was expected to take, if that was known at the start.
     fn expected(&self) -> Option<f64> {
         match self.estimate {
-            Some(goats::estimate::Estimate::Every { seconds, .. }) => Some(seconds),
+            Some(lodeseed::estimate::Estimate::Every { seconds, .. }) => Some(seconds),
             _ => None,
         }
     }
@@ -380,7 +384,7 @@ fn game_name(name: &str) -> String {
 
 /// Picks the enchanted golden item a portal chest must hold.
 fn portal_enchantment(ui: &mut egui::Ui, wish: &mut RpEnchant) {
-    use goats::loot::{enchantment_name, golden_item, portal_enchantments, GOLDEN_ITEMS};
+    use lodeseed::loot::{enchantment_name, golden_item, portal_enchantments, GOLDEN_ITEMS};
     ui.label("Enchanted item").on_hover_text(
         "The chest must hold this item. About 1 in 8 portals has other loot in the game than calculated, \
          mostly portals buried in caves.",
@@ -779,7 +783,7 @@ impl Tab {
                     code: run.code.clone(),
                     hashed: Cell::default(),
                     text: RefCell::default(),
-                    estimate: run.expected.map(|seconds| goats::estimate::Estimate::Every {
+                    estimate: run.expected.map(|seconds| lodeseed::estimate::Estimate::Every {
                         seconds,
                         seeds: 0.0,
                         spread: 0.0,
@@ -1271,7 +1275,7 @@ impl Tab {
     fn inspect(&mut self, ctx: &egui::Context, seed: i64, mc_version: Option<i32>) {
         let version = usize::try_from(self.version).ok();
         let follows_version = mc_version.is_none();
-        let mc_version = mc_version.or_else(|| goats::filter::SUPPORTED_VERSIONS.get(version?).copied());
+        let mc_version = mc_version.or_else(|| lodeseed::filter::SUPPORTED_VERSIONS.get(version?).copied());
         // The marks of the search belong to the version that was searched.
         let found = self
             .run
@@ -1363,7 +1367,7 @@ enum Kind {
 impl Kind {
     fn filters(self) -> &'static [(&'static str, &'static [&'static str])] {
         match self {
-            Kind::Workspace => &[("GoATS workspace", &[EXTENSION])],
+            Kind::Workspace => &[("Lodeseed workspace", &[EXTENSION, OLD_EXTENSION])],
             Kind::SeedList => &[("Seed list", &["txt", "csv"])],
             Kind::SeedExport => &[("Seeds as text", &["txt"]), ("Seeds as table (CSV)", &["csv"])],
         }
@@ -2020,7 +2024,7 @@ impl App {
             Some(CollectionAction::Map(seed, version)) => {
                 let mc_version = usize::try_from(version)
                     .ok()
-                    .and_then(|v| goats::filter::SUPPORTED_VERSIONS.get(v).copied());
+                    .and_then(|v| lodeseed::filter::SUPPORTED_VERSIONS.get(v).copied());
                 if mc_version.is_some() {
                     self.tabs[self.active].inspect(ctx, seed, mc_version);
                 }
@@ -2109,7 +2113,7 @@ impl App {
         test.step += 1;
         test.frames = 0;
         test.since = Instant::now();
-        let (step, file) = (test.step, test.dir.join("self-test.goats"));
+        let (step, file) = (test.step, test.dir.join("self-test.lodeseed"));
         let tab = &mut self.tabs[self.active];
         match step {
             2 => {
@@ -2308,8 +2312,24 @@ fn options() -> eframe::NativeOptions {
     }
 }
 
+/// Takes over the settings, open tabs and collections of the time before the program was renamed.
+/// The old ones are left where they are.
+fn adopt_old_settings(old: &std::path::Path, new: &std::path::Path) -> std::io::Result<()> {
+    const FILE: &str = "app.ron";
+    if new.join(FILE).exists() || !old.join(FILE).exists() {
+        return Ok(());
+    }
+    std::fs::create_dir_all(new)?;
+    std::fs::copy(old.join(FILE), new.join(FILE)).map(|_| ())
+}
+
 pub fn run() -> Result<(), String> {
-    eframe::run_native("GoATS", options(), Box::new(|cc| Ok(Box::new(App::new(cc))))).map_err(|e| e.to_string())
+    if let (Some(old), Some(new)) = (eframe::storage_dir(OLD_NAME), eframe::storage_dir(NAME)) {
+        if let Err(error) = adopt_old_settings(&old, &new) {
+            eprintln!("Cannot take over the settings of {OLD_NAME}: {error}");
+        }
+    }
+    eframe::run_native(NAME, options(), Box::new(|cc| Ok(Box::new(App::new(cc))))).map_err(|e| e.to_string())
 }
 
 /// Opens the window, runs a small search, opens a map and saves a screenshot of each stage into the folder.
@@ -2327,7 +2347,7 @@ pub fn self_test(dir: &std::path::Path) -> Result<(), String> {
     // The self test must not read or change the user's saved settings.
     options.persist_window = false;
     eframe::run_native(
-        "GoATS",
+        NAME,
         options,
         Box::new(|cc| {
             let mut app = App::new(cc);
@@ -2348,6 +2368,25 @@ pub fn self_test(dir: &std::path::Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn old_settings_are_taken_over_once() {
+        let root = std::env::temp_dir().join(format!("lodeseed-settings-{}", std::process::id()));
+        let (old, new) = (root.join("old"), root.join("new"));
+        std::fs::create_dir_all(&old).unwrap();
+        adopt_old_settings(&old, &new).unwrap();
+        assert!(!new.exists());
+
+        std::fs::write(old.join("app.ron"), "old").unwrap();
+        adopt_old_settings(&old, &new).unwrap();
+        assert_eq!(std::fs::read_to_string(new.join("app.ron")).unwrap(), "old");
+
+        std::fs::write(new.join("app.ron"), "new").unwrap();
+        adopt_old_settings(&old, &new).unwrap();
+        assert_eq!(std::fs::read_to_string(new.join("app.ron")).unwrap(), "new");
+        assert_eq!(std::fs::read_to_string(old.join("app.ron")).unwrap(), "old");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 
     #[test]
     fn typed_seeds_follow_the_game() {

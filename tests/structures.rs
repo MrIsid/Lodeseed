@@ -8,10 +8,10 @@
 //! - 26.4.1 puts a snowy beach where 1.21.4 has ocean at one recorded treasure position, so its
 //!   biomes are not always those of the 1.21 model.
 
-use goats::cubiomes::{mc, structure, structure_pos, Generator, Pos};
-use goats::filter::SeedInfo;
-use goats::filters::buried_treasure::{bt_at_chunk, bt_biome};
-use goats::filters::{bastion, desert_temple, fortress, jungle_temple, shipwreck, village};
+use lodeseed::cubiomes::{mc, structure, structure_pos, Generator, Pos};
+use lodeseed::filter::SeedInfo;
+use lodeseed::filters::buried_treasure::{bt_at_chunk, bt_biome};
+use lodeseed::filters::{bastion, desert_temple, fortress, jungle_temple, shipwreck, village};
 
 fn mc_version(label: &str) -> i32 {
     match label {

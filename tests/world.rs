@@ -6,7 +6,7 @@
 //! chunks from where the 1.21 model puts it. Strongholds move to a nearby suitable biome, so this
 //! is another place where 26.x biomes are not those of the 1.21 model.
 
-use goats::cubiomes::{mc, Generator, Pos, Strongholds};
+use lodeseed::cubiomes::{mc, Generator, Pos, Strongholds};
 
 fn mc_version(label: &str) -> i32 {
     match label {

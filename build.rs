@@ -3,9 +3,9 @@ use std::path::Path;
 fn main() {
     // The resource compiler for this comes with Windows.
     if cfg!(windows) && std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        println!("cargo:rerun-if-changed=assets/app/goats.ico");
+        println!("cargo:rerun-if-changed=assets/app/lodeseed.ico");
         let mut resource = winresource::WindowsResource::new();
-        resource.set_icon("assets/app/goats.ico");
+        resource.set_icon("assets/app/lodeseed.ico");
         resource.compile().expect("the icon of the program");
     }
 

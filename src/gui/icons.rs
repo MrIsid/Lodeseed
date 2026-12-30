@@ -1,4 +1,4 @@
-//! Pixel art drawn for GoATS: the map's structure icons (assets/icons) and the program's own (assets/app).
+//! Pixel art drawn for Lodeseed: the map's structure icons (assets/icons) and the program's own (assets/app).
 
 use eframe::egui::{ColorImage, Context, IconData, Id, TextureHandle, TextureOptions};
 
@@ -53,8 +53,8 @@ pub fn image(kind: Kind) -> ColorImage {
     ColorImage::from_rgba_unmultiplied([size, size], &pixels)
 }
 
-const LOGO: &[u8] = include_bytes!("../../assets/app/goats-32.png");
-const SMALL_LOGO: &[u8] = include_bytes!("../../assets/app/goats-16.png");
+const LOGO: &[u8] = include_bytes!("../../assets/app/lodeseed-32.png");
+const SMALL_LOGO: &[u8] = include_bytes!("../../assets/app/lodeseed-16.png");
 
 /// The program's icon for the taskbar.
 pub fn window_icon() -> IconData {

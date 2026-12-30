@@ -1,10 +1,10 @@
 //! Compares the estimated time of searches with how long they really take.
 //! cargo run --release --example estimate_check [seconds per search] [part of the names to check]
 
-use goats::cubiomes::mc;
-use goats::estimate::{estimate, Estimate};
-use goats::filter::{BtLoot, DtLootRequirements, Filter, RpLootRequirements, ShipLootRequirements};
-use goats::search::{run_with, Control};
+use lodeseed::cubiomes::mc;
+use lodeseed::estimate::{estimate, Estimate};
+use lodeseed::filter::{BtLoot, DtLootRequirements, Filter, RpLootRequirements, ShipLootRequirements};
+use lodeseed::search::{run_with, Control};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
